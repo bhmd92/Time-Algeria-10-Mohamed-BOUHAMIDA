@@ -718,8 +718,7 @@
       const formattedMillions = formatMillionsNumber(years / 1000000);
 
       convertResultEl.textContent =
-        `التاريخ ${targetDateInput.value} يقابل ${formattedMillions} مليون سنة في الماضي ` +
-        `وفق قاعدة 1,000 سنة لكل يوم منذ 10 ماي 2010.`;
+        `التاريخ ${targetDateInput.value} يقابل ${formattedMillions} مليون سنة في الماضي.`;
     }
 
     function syncReverseStepByUnit() {
@@ -803,13 +802,12 @@
         day: "numeric",
         timeZone: "UTC"
       });
-      const isoDate = targetDate.toISOString().slice(0, 10);
       const formattedMillions = formatMillionsNumber(totalYears / 1000000);
 
       reverseResultEl.textContent =
         `${formattedMillions} مليون سنة في الماضي ` +
         `(${daysNeeded.toLocaleString("en-US", { maximumFractionDigits: 2 })} يوم بعد 10 ماي 2010) ` +
-        `توافق التاريخ الميلادي: ${formattedGregorian} (${isoDate}).`;
+        `توافق: ${formattedGregorian}.`;
     }
 
     targetDateInput.addEventListener("input", renderConvertedDate);
