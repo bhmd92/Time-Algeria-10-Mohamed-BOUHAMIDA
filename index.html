@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نسخة ساعة محمد بوحميدة — التقاويم والعودة للماضي</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131b33;
+      --card-2: #192444;
+      --accent: #38bdf8;
+      --accent-2: #f59e0b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.18);
+      --danger: #f87171;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 780px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+      color: var(--accent);
+    }
+
+    header p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .top-sections-bar {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .top-section-tab {
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .top-section-tab:hover {
+      border-color: var(--accent);
+      color: var(--text);
+      opacity: 1;
+    }
+
+    .top-section-tab.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .section-page {
+      display: none;
+    }
+
+    .section-page.active {
+      display: block;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      color: var(--accent);
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+
+    .past-panel {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(245, 158, 11, 0.14));
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .past-counter {
+      font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+      font-weight: 800;
+      color: var(--accent-2);
+      direction: ltr;
+      margin: 8px 0;
+      font-variant-numeric: tabular-nums;
+      word-spacing: 0.18em;
+    }
+
+    .past-sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .grid-3-bottom {
+      margin-bottom: 18px;
+    }
+
+    .box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .box-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .box-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .time-travel-value {
+      color: var(--accent-2);
+      font-size: 1.18rem;
+      font-weight: 800;
+    }
+
+    .clock-split {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .analog-clock {
+      width: 112px;
+      height: 112px;
+      min-width: 112px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 2px solid var(--accent);
+      position: relative;
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.6);
+      direction: ltr;
+    }
+
+    .analog-number {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      margin-left: -10px;
+      margin-top: -10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text);
+      user-select: none;
+    }
+
+    .analog-number.main-num {
+      color: var(--accent);
+      font-size: 0.74rem;
+    }
+
+    .hand {
+      position: absolute;
+      bottom: 50%;
+      left: 50%;
+      transform-origin: 50% 100%;
+      border-radius: 999px;
+      transform: translateX(-50%) rotate(0deg);
+    }
+
+    .hour-hand {
+      width: 3.5px;
+      height: 26px;
+      background: var(--text);
+      z-index: 2;
+    }
+
+    .minute-hand {
+      width: 2.5px;
+      height: 36px;
+      background: var(--accent);
+      z-index: 3;
+    }
+
+    .second-hand {
+      width: 1.5px;
+      height: 41px;
+      background: var(--accent-2);
+      z-index: 4;
+    }
+
+    .center-pin {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+    }
+
+    .converters-stack {
+      display: grid;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .converter {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .converter h2 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      color: var(--accent);
+    }
+
+    .converter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input[type="date"],
+    input[type="number"],
+    select,
+    button {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    input[type="date"],
+    input[type="number"],
+    select {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    input[type="number"] {
+      min-width: 170px;
+      flex: 1;
+      direction: ltr;
+      text-align: left;
+    }
+
+    button {
+      background: var(--accent);
+      color: #061224;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.2s ease, transform 0.1s ease;
+    }
+
+    button:hover:not(:disabled) { opacity: 0.9; }
+    button:active:not(:disabled) { transform: scale(0.98); }
+
+    button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .convert-result {
+      margin-top: 12px;
+      font-size: 0.98rem;
+      color: var(--text);
+      min-height: 24px;
+      line-height: 1.6;
+    }
+
+    .convert-result.error {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .pager-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+      opacity: 1;
+    }
+
+    .pager-indicator {
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    footer {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>ساعة التقاويم الثلاثة والعودة إلى الماضي</h1>
+      <p>نقطة الانطلاق: 10 ماي 2010 — كل يوم يمر يعادل 1,000 سنة في الماضي</p>
+    </header>
+
+    <!-- عناوين التبويب في الأعلى -->
+    <div class="top-sections-bar" role="tablist" aria-label="أقسام الصفحة">
+      <button type="button" class="top-section-tab active" id="topTabHome" role="tab" aria-selected="true">
+        الصفحة الرئيسية
+      </button>
+      <button type="button" class="top-section-tab" id="topTabConverter" role="tab" aria-selected="false">
+        المحول الزمني
+      </button>
+    </div>
+
+    <!-- الصفحة الرئيسية -->
+    <section id="pageHome" class="section-page active" aria-label="الصفحة الرئيسية">
+      <div class="section-title">الصفحة الرئيسية</div>
+
+      <div class="past-panel">
+        <div class="box-label">الرحلة نحو الماضي منذ 10 ماي 2010</div>
+        <div class="past-counter" id="livePastYears">0.00</div>
+        <div class="past-sub">سنة في الماضي (بمعدل 1,000 سنة / يوم)</div>
+      </div>
+
+      <div class="grid-3">
+        <div class="box">
+          <div class="box-label">الساعة الحالية</div>
+          <div class="clock-split">
+            <div class="box-value" id="clockTime" style="direction:ltr; text-align:left;">--:--:--</div>
+            <div class="analog-clock" id="analogClock" aria-label="ساعة تناظرية">
+              <div class="hand hour-hand" id="hourHand"></div>
+              <div class="hand minute-hand" id="minuteHand"></div>
+              <div class="hand second-hand" id="secondHand"></div>
+              <div class="center-pin"></div>
+            </div>
+          </div>
+        </div>
+        <div class="box">
+          <div class="box-label">التاريخ الميلادي</div>
+          <div class="box-value" id="gregorianDate">--</div>
+        </div>
+        <div class="box">
+          <div class="box-label">التاريخ الهجري</div>
+          <div class="box-value" id="hijriDate">--</div>
+        </div>
+      </div>
+
+      <div class="grid-3 grid-3-bottom">
+        <div class="box">
+          <div class="box-label">تقويم السفر إلى الماضي</div>
+          <div class="box-value time-travel-value" id="timeTravelCalendar">6.053 مليون سنة في الماضي</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- المحول الزمني -->
+    <section id="pageConverter" class="section-page" aria-label="المحول الزمني">
+      <div class="section-title">المحول الزمني</div>
+
+      <div class="converters-stack">
+        <div class="converter">
+          <h2>تحويل أي تاريخ ميلادي إلى سنوات في الماضي</h2>
+          <div class="converter-row">
+            <input type="date" id="targetDateInput" min="2010-05-10" value="2026-12-05" />
+          </div>
+          <div class="convert-result" id="convertResult"></div>
+        </div>
+
+        <div class="converter">
+          <h2>المحوّل العكسي: من ملايين أو آلاف السنين في الماضي إلى التاريخ الميلادي</h2>
+          <div class="converter-row">
+            <input
+              type="number"
+              id="reverseYearsInput"
+              min="0"
+              step="0.001"
+              value="1"
+              placeholder="أدخل العدد..."
+              aria-label="العدد في الماضي"
+            />
+            <select id="reverseUnitSelect" aria-label="وحدة الزمن">
+              <option value="1000000" selected>مليون سنة في الماضي</option>
+              <option value="1000">ألف سنة في الماضي</option>
+            </select>
+          </div>
+          <div class="convert-result" id="reverseResult"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- شريط الانتقال في الأسفل -->
+    <nav class="pager-bar" aria-label="التنقل بين الصفحات">
+      <button type="button" class="nav-btn" id="prevSectionBtn" disabled>
+        <span>→</span>
+        <span>السابق</span>
+      </button>
+      <div class="pager-indicator" id="pagerIndicator">الصفحة الرئيسية (1 / 2)</div>
+      <button type="button" class="nav-btn" id="nextSectionBtn">
+        <span>اللاحق</span>
+        <span>←</span>
+      </button>
+    </nav>
+
+    <footer>
+      ساعة الباحث محمد بوحميدة (الميلادي، الهجري، وتقويم السفر إلى الماضي)
+    </footer>
+  </div>
+
+  <script>
+    const START_MS = Date.UTC(2010, 4, 10, 0, 0, 0); // 10 ماي 2010
+    const MS_PER_DAY = 86400000;
+    const MS_PER_HOUR = 3600000;
+    const LIVE_OFFSET_MS = MS_PER_HOUR; // تقديم العداد اللحظي بساعة واحدة (+1 ساعة)
+    const YEARS_PER_DAY = 1000;
+
+    // مرجع ضبط التاريخ الهجري: 5 ديسمبر 2026 يوافق 25 جمادى الآخرة 1448 هـ
+    const HIJRI_ANCHOR_UTC = Date.UTC(2026, 11, 5);
+    const HIJRI_ANCHOR_DAY = 25;
+    const HIJRI_MONTH_NAME = "جمادى الآخرة";
+    const HIJRI_YEAR = 1448;
+
+    const pageHomeEl = document.getElementById("pageHome");
+    const pageConverterEl = document.getElementById("pageConverter");
+    const topTabHomeEl = document.getElementById("topTabHome");
+    const topTabConverterEl = document.getElementById("topTabConverter");
+    const prevSectionBtn = document.getElementById("prevSectionBtn");
+    const nextSectionBtn = document.getElementById("nextSectionBtn");
+    const pagerIndicatorEl = document.getElementById("pagerIndicator");
+
+    const sections = [
+      { id: "home", title: "الصفحة الرئيسية", el: pageHomeEl, tab: topTabHomeEl },
+      { id: "converter", title: "المحول الزمني", el: pageConverterEl, tab: topTabConverterEl }
+    ];
+    let currentSectionIndex = 0;
+
+    function renderSection() {
+      sections.forEach((sec, idx) => {
+        const isActive = idx === currentSectionIndex;
+        sec.el.classList.toggle("active", isActive);
+        sec.tab.classList.toggle("active", isActive);
+        sec.tab.setAttribute("aria-selected", String(isActive));
+      });
+      prevSectionBtn.disabled = currentSectionIndex === 0;
+      nextSectionBtn.disabled = currentSectionIndex === sections.length - 1;
+      pagerIndicatorEl.textContent = `${sections[currentSectionIndex].title} (${currentSectionIndex + 1} / ${sections.length})`;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    topTabHomeEl.addEventListener("click", () => {
+      currentSectionIndex = 0;
+      renderSection();
+    });
+
+    topTabConverterEl.addEventListener("click", () => {
+      currentSectionIndex = 1;
+      renderSection();
+    });
+
+    prevSectionBtn.addEventListener("click", () => {
+      if (currentSectionIndex > 0) {
+        currentSectionIndex--;
+        renderSection();
+      }
+    });
+
+    nextSectionBtn.addEventListener("click", () => {
+      if (currentSectionIndex < sections.length - 1) {
+        currentSectionIndex++;
+        renderSection();
+      }
+    });
+
+    const clockTimeEl = document.getElementById("clockTime");
+    const gregorianDateEl = document.getElementById("gregorianDate");
+    const hijriDateEl = document.getElementById("hijriDate");
+    const timeTravelCalendarEl = document.getElementById("timeTravelCalendar");
+    const livePastYearsEl = document.getElementById("livePastYears");
+    const targetDateInput = document.getElementById("targetDateInput");
+    const convertResultEl = document.getElementById("convertResult");
+
+    const analogClockEl = document.getElementById("analogClock");
+    const hourHandEl = document.getElementById("hourHand");
+    const minuteHandEl = document.getElementById("minuteHand");
+    const secondHandEl = document.getElementById("secondHand");
+
+    const reverseYearsInput = document.getElementById("reverseYearsInput");
+    const reverseUnitSelect = document.getElementById("reverseUnitSelect");
+    const reverseResultEl = document.getElementById("reverseResult");
+
+    function initAnalogNumbers() {
+      const radiusPct = 39;
+      for (let num = 1; num <= 12; num++) {
+        const angleRad = (num * 30 - 90) * (Math.PI / 180);
+        const x = 50 + radiusPct * Math.cos(angleRad);
+        const y = 50 + radiusPct * Math.sin(angleRad);
+
+        const label = document.createElement("div");
+        label.className = "analog-number" + (num % 3 === 0 ? " main-num" : "");
+        label.textContent = String(num);
+        label.style.left = `${x}%`;
+        label.style.top = `${y}%`;
+        analogClockEl.appendChild(label);
+      }
+    }
+
+    function updateAnalogClock(now) {
+      const ms = now.getMilliseconds();
+      const sec = now.getSeconds() + ms / 1000;
+      const min = now.getMinutes() + sec / 60;
+      const hr = (now.getHours() % 12) + min / 60;
+
+      const secDeg = sec * 6;
+      const minDeg = min * 6;
+      const hrDeg = hr * 30;
+
+      secondHandEl.style.transform = `translateX(-50%) rotate(${secDeg}deg)`;
+      minuteHandEl.style.transform = `translateX(-50%) rotate(${minDeg}deg)`;
+      hourHandEl.style.transform = `translateX(-50%) rotate(${hrDeg}deg)`;
+    }
+
+    function formatSpacedNumber(value, decimals = 2) {
+      const fixed = Math.max(0, value).toFixed(decimals);
+      const [intPart, decPart] = fixed.split(".");
+      const spacedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      return decPart !== undefined ? `${spacedInt}.${decPart}` : spacedInt;
+    }
+
+    function isBeforeStartDate(utcMidnightMs) {
+      return utcMidnightMs < START_MS;
+    }
+
+    function calcPastYearsFromDate(dateObj) {
+      const utcMidnight = Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      if (isBeforeStartDate(utcMidnight)) {
+        return null;
+      }
+      const daysDiff = (utcMidnight - START_MS) / MS_PER_DAY;
+      return daysDiff * YEARS_PER_DAY;
+    }
+
+    function calcDateFromPastYears(totalYears) {
+      const daysDiff = totalYears / YEARS_PER_DAY;
+      const targetUtcMs = START_MS + Math.round(daysDiff * MS_PER_DAY);
+      return new Date(targetUtcMs);
+    }
+
+    function formatMillionsNumber(millions) {
+      const roundedToThousandth = Math.round(millions * 1000) / 1000;
+      const isWhole = Math.abs(roundedToThousandth - Math.round(roundedToThousandth)) < 1e-9;
+      return roundedToThousandth.toLocaleString("en-US", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: isWhole ? 0 : 3
+      });
+    }
+
+    // اقتطاع 3 منازل عشرية بدون تقريب ويتغير عند منتصف الليل
+    function formatTruncatedMidnightMillions(now) {
+      const midnightLocal = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+      const midnightUtc = Date.UTC(
+        midnightLocal.getFullYear(),
+        midnightLocal.getMonth(),
+        midnightLocal.getDate()
+      );
+      const daysSinceStart = Math.max(0, (midnightUtc - START_MS) / MS_PER_DAY);
+      const millions = (daysSinceStart * YEARS_PER_DAY) / 1000000;
+      const truncated = Math.floor(millions * 1000 + 1e-9) / 1000;
+      return truncated.toFixed(3);
+    }
+
+    function formatAdjustedHijriDate(now) {
+      const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      const daysSinceAnchor = Math.floor((todayUtc - HIJRI_ANCHOR_UTC) / MS_PER_DAY);
+
+      if (daysSinceAnchor === 0) {
+        return `${HIJRI_ANCHOR_DAY} ${HIJRI_MONTH_NAME} ${HIJRI_YEAR} هـ`;
+      }
+
+      const baseFormatter = new Intl.DateTimeFormat("ar-TN-u-ca-islamic", {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+      const baseDate = new Date(now.getTime() + daysSinceAnchor * MS_PER_DAY);
+      return baseFormatter.format(baseDate);
+    }
+
+    function updateClock() {
+      const now = new Date();
+
+      clockTimeEl.textContent = now.toLocaleTimeString("ar-DZ", {
+        hour12: false,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+
+      updateAnalogClock(now);
+
+      gregorianDateEl.textContent = now.toLocaleDateString("ar-DZ", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+
+      try {
+        hijriDateEl.textContent = formatAdjustedHijriDate(now);
+      } catch {
+        hijriDateEl.textContent = `${HIJRI_ANCHOR_DAY} ${HIJRI_MONTH_NAME} ${HIJRI_YEAR} هـ`;
+      }
+
+      const adjustedNowMs = now.getTime() + LIVE_OFFSET_MS;
+      const elapsedDays = (adjustedNowMs - START_MS) / MS_PER_DAY;
+      const pastYears = Math.max(0, elapsedDays * YEARS_PER_DAY);
+      livePastYearsEl.textContent = formatSpacedNumber(pastYears, 2);
+
+      const midnightMillionsStr = formatTruncatedMidnightMillions(now);
+      timeTravelCalendarEl.textContent = `${midnightMillionsStr} مليون سنة في الماضي`;
+    }
+
+    function renderConvertedDate() {
+      if (!targetDateInput.value) {
+        convertResultEl.classList.remove("error");
+        convertResultEl.textContent = "";
+        return;
+      }
+
+      const [y, m, d] = targetDateInput.value.split("-").map(Number);
+      if (!y || !m || !d) return;
+
+      const utcMidnight = Date.UTC(y, m - 1, d);
+
+      if (isBeforeStartDate(utcMidnight)) {
+        convertResultEl.classList.add("error");
+        convertResultEl.textContent = "عذراً، لا يُسمح بتحويل التواريخ السابقة لـ 10 ماي 2010 (نقطة الانطلاق).";
+        return;
+      }
+
+      convertResultEl.classList.remove("error");
+      const selected = new Date(y, m - 1, d);
+      const years = calcPastYearsFromDate(selected);
+      const formattedMillions = formatMillionsNumber(years / 1000000);
+
+      convertResultEl.textContent =
+        `التاريخ ${targetDateInput.value} يقابل ${formattedMillions} مليون سنة في الماضي ` +
+        `وفق قاعدة 1,000 سنة لكل يوم منذ 10 ماي 2010.`;
+    }
+
+    function syncReverseStepByUnit() {
+      const multiplier = Number(reverseUnitSelect.value);
+      if (multiplier === 1000) {
+        reverseYearsInput.step = "1";
+      } else {
+        reverseYearsInput.step = "0.001";
+      }
+    }
+
+    function validateReverseNumber(rawVal, multiplier) {
+      if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(rawVal)) {
+        return { valid: false, error: "يرجى إدخال رقم صحيح." };
+      }
+
+      const numVal = Number(rawVal);
+      if (!Number.isFinite(numVal) || numVal < 0) {
+        return { valid: false, error: "يرجى إدخال قيمة رقمية موجبة أو صفر." };
+      }
+
+      if (multiplier === 1000) {
+        if (!Number.isInteger(numVal)) {
+          return { valid: false, error: "لا يُسمح بالأرقام العشرية عند اختيار «ألف سنة في الماضي»؛ أدخل عدداً صحيحاً فقط." };
+        }
+      } else if (multiplier === 1000000) {
+        const normalizedStr = numVal.toString();
+        const sciMatch = normalizedStr.match(/^(\d+)(?:\.(\d+))?e([+-]?\d+)$/i);
+        let decimalsCount = 0;
+
+        if (sciMatch) {
+          const fracLen = sciMatch[2] ? sciMatch[2].length : 0;
+          const exp = Number(sciMatch[3]);
+          decimalsCount = Math.max(0, fracLen - exp);
+        } else {
+          const parts = normalizedStr.split(".");
+          decimalsCount = parts[1] ? parts[1].length : 0;
+        }
+
+        if (decimalsCount > 3) {
+          return { valid: false, error: "عند اختيار «مليون سنة في الماضي»، يُسمح بالأعداد الصحيحة أو العشرية بحد أقصى 3 أرقام بعد الفاصلة." };
+        }
+      }
+
+      return { valid: true, value: numVal };
+    }
+
+    function renderReverseDate() {
+      const rawVal = reverseYearsInput.value.trim();
+      if (rawVal === "") {
+        reverseResultEl.classList.remove("error");
+        reverseResultEl.textContent = "";
+        return;
+      }
+
+      const multiplier = Number(reverseUnitSelect.value);
+      const check = validateReverseNumber(rawVal, multiplier);
+
+      if (!check.valid) {
+        reverseResultEl.classList.add("error");
+        reverseResultEl.textContent = check.error;
+        return;
+      }
+
+      const numVal = check.value;
+      const totalYears = numVal * multiplier;
+      const daysNeeded = totalYears / YEARS_PER_DAY;
+      const targetDate = calcDateFromPastYears(totalYears);
+
+      if (Number.isNaN(targetDate.getTime())) {
+        reverseResultEl.classList.add("error");
+        reverseResultEl.textContent = "القيمة المدخلة كبيرة جداً ولا يمكن تمثيل تاريخها في المتصفح.";
+        return;
+      }
+
+      reverseResultEl.classList.remove("error");
+      const formattedGregorian = targetDate.toLocaleDateString("ar-DZ", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        timeZone: "UTC"
+      });
+      const isoDate = targetDate.toISOString().slice(0, 10);
+      const formattedMillions = formatMillionsNumber(totalYears / 1000000);
+
+      reverseResultEl.textContent =
+        `${formattedMillions} مليون سنة في الماضي ` +
+        `(${daysNeeded.toLocaleString("en-US", { maximumFractionDigits: 2 })} يوم بعد 10 ماي 2010) ` +
+        `توافق التاريخ الميلادي: ${formattedGregorian} (${isoDate}).`;
+    }
+
+    targetDateInput.addEventListener("input", renderConvertedDate);
+    targetDateInput.addEventListener("change", renderConvertedDate);
+
+    reverseYearsInput.addEventListener("input", renderReverseDate);
+    reverseYearsInput.addEventListener("change", renderReverseDate);
+    reverseUnitSelect.addEventListener("change", () => {
+      syncReverseStepByUnit();
+      renderReverseDate();
+    });
+
+    initAnalogNumbers();
+    syncReverseStepByUnit();
+    renderSection();
+    updateClock();
+    renderConvertedDate();
+    renderReverseDate();
+    setInterval(updateClock, 250);
+  </script>
+</body>
+</html>
