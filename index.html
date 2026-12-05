@@ -437,7 +437,7 @@
         <div class="converter">
           <h2>تحويل أي تاريخ ميلادي إلى سنوات في الماضي</h2>
           <div class="converter-row">
-            <input type="date" id="targetDateInput" min="2010-05-10" value="2026-12-05" />
+            <input type="date" id="targetDateInput" min="2010-05-10" />
           </div>
           <div class="convert-result" id="convertResult"></div>
         </div>
@@ -450,7 +450,7 @@
               id="reverseYearsInput"
               min="0"
               step="0.001"
-              value="1"
+              value="7"
               placeholder="أدخل العدد..."
               aria-label="العدد في الماضي"
             />
@@ -494,6 +494,11 @@
     const HIJRI_ANCHOR_DAY = 25;
     const HIJRI_MONTH_NAME = "جمادى الآخرة";
     const HIJRI_YEAR = 1448;
+
+    const ARABIC_MONTHS_GREGORIAN = [
+      "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+      "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
+    ];
 
     const pageHomeEl = document.getElementById("pageHome");
     const pageConverterEl = document.getElementById("pageConverter");
@@ -562,6 +567,19 @@
     const reverseYearsInput = document.getElementById("reverseYearsInput");
     const reverseUnitSelect = document.getElementById("reverseUnitSelect");
     const reverseResultEl = document.getElementById("reverseResult");
+
+    function getTodayIsoDate() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatArabicDayMonthYear(y, m, d) {
+      const monthName = ARABIC_MONTHS_GREGORIAN[m - 1] || "";
+      return `${d} ${monthName} ${y}`;
+    }
 
     function initAnalogNumbers() {
       const radiusPct = 39;
@@ -716,9 +734,10 @@
       const selected = new Date(y, m - 1, d);
       const years = calcPastYearsFromDate(selected);
       const formattedMillions = formatMillionsNumber(years / 1000000);
+      const formattedArabicDate = formatArabicDayMonthYear(y, m, d);
 
       convertResultEl.textContent =
-        `التاريخ ${targetDateInput.value} يقابل ${formattedMillions} مليون سنة في الماضي.`;
+        `التاريخ ${formattedArabicDate} يقابل ${formattedMillions} مليون سنة في الماضي.`;
     }
 
     function syncReverseStepByUnit() {
@@ -785,7 +804,6 @@
 
       const numVal = check.value;
       const totalYears = numVal * multiplier;
-      const daysNeeded = totalYears / YEARS_PER_DAY;
       const targetDate = calcDateFromPastYears(totalYears);
 
       if (Number.isNaN(targetDate.getTime())) {
@@ -805,11 +823,10 @@
       const formattedMillions = formatMillionsNumber(totalYears / 1000000);
 
       reverseResultEl.textContent =
-        `${formattedMillions} مليون سنة في الماضي ` +
-        `(${daysNeeded.toLocaleString("en-US", { maximumFractionDigits: 2 })} يوم بعد 10 ماي 2010) ` +
-        `توافق: ${formattedGregorian}.`;
+        `${formattedMillions} مليون سنة في الماضي توافق: ${formattedGregorian}.`;
     }
 
+    targetDateInput.value = getTodayIsoDate();
     targetDateInput.addEventListener("input", renderConvertedDate);
     targetDateInput.addEventListener("change", renderConvertedDate);
 
