@@ -661,21 +661,37 @@
       return truncated.toFixed(3);
     }
 
-    function formatAdjustedHijriDate(now) {
-      const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-      const daysSinceAnchor = Math.floor((todayUtc - HIJRI_ANCHOR_UTC) / MS_PER_DAY);
-
-      if (daysSinceAnchor === 0) {
-        return `${HIJRI_ANCHOR_DAY} ${HIJRI_MONTH_NAME} ${HIJRI_YEAR} هـ`;
+    // ضبط الإزاحة تلقائياً بناءً على المرجع المحدد (6 ديسمبر 2026 = 26 جمادى الآخرة 1448 هـ، أي 7 ديسمبر = 27 جمادى الآخرة)
+    function getHijriOffsetDays() {
+      const anchorDate = new Date(Date.UTC(2026, 11, 6, 12, 0, 0));
+      const parts = new Intl.DateTimeFormat("en-u-ca-islamic", {
+        day: "numeric",
+        timeZone: "UTC"
+      }).formatToParts(anchorDate);
+      const rawDay = Number(parts.find((p) => p.type === "day")?.value);
+      if (Number.isFinite(rawDay) && rawDay > 0) {
+        return HIJRI_ANCHOR_DAY - rawDay;
       }
+      return -2;
+    }
+
+    const HIJRI_OFFSET_DAYS = getHijriOffsetDays();
+
+    function formatAdjustedHijriDate(now) {
+      const adjustedUtc = Date.UTC(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() + HIJRI_OFFSET_DAYS,
+        12, 0, 0
+      );
 
       const baseFormatter = new Intl.DateTimeFormat("ar-TN-u-ca-islamic", {
         year: "numeric",
         month: "long",
-        day: "numeric"
+        day: "numeric",
+        timeZone: "UTC"
       });
-      const baseDate = new Date(now.getTime() + daysSinceAnchor * MS_PER_DAY);
-      return baseFormatter.format(baseDate);
+      return baseFormatter.format(new Date(adjustedUtc));
     }
 
     function updateClock() {
